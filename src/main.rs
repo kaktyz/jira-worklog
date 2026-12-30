@@ -263,9 +263,24 @@ struct Row {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!(
+            "jira-worklog — списание времени в Jira из CSV\n\n\
+             Использование: jira-worklog <worklog.csv> [--dry-run]\n\
+             В docker без аргументов: /data/worklog.csv\n\n\
+             CSV: issue,time,description[,date]\n\
+             Время: 2h 30m | 30 мин | 1,5 ч | 8 (часы)\n\
+             Конфиг: JIRA_URL и JIRA_PAT (env или ~/.jira-worklog.conf)"
+        );
+        exit(0);
+    }
     let dry_run = args.iter().any(|a| a == "--dry-run");
     let path = match args.iter().find(|a| !a.starts_with("--")) {
         Some(p) => p.clone(),
+        // в докере без аргументов берём смонтированный /data/worklog.csv
+        None if std::path::Path::new("/data/worklog.csv").exists() => {
+            "/data/worklog.csv".to_string()
+        }
         None => {
             eprintln!("Использование: jira-worklog <worklog.csv> [--dry-run]");
             exit(2);

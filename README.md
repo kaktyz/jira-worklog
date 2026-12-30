@@ -1,6 +1,8 @@
 # jira-worklog — списание времени в Jira из CSV (Rust)
 
-Бинарник установлен в `~/.local/bin/jira-worklog`. Исходники: `~/jira-worklog/` (пересборка: `cargo build --release`).
+CLI для списания времени (worklogs) в Jira Server/DC из CSV-файла.
+Локальная сборка: `cargo build --release` (бинарник можно положить в `~/.local/bin`).
+Готовый контейнер — см. раздел 4.
 
 ## 1. Настройка (один раз)
 
@@ -36,8 +38,49 @@ PROJ-789,8,Тестирование релиза,2026-12-29
 ## 3. Запуск
 
 ```bash
-python3 jira_worklog.py worklog.csv --dry-run   # сначала проверь, что всё верно
-python3 jira_worklog.py worklog.csv             # списать время
+jira-worklog worklog.csv --dry-run   # сначала проверь, что всё верно
+jira-worklog worklog.csv             # списать время
 ```
 
 Скрипт показывает OK/FAIL по каждой строке и выходит с кодом 1, если были ошибки.
+
+## 4. Docker (без зависимости от окружения)
+
+Сборка:
+
+```bash
+docker build -t jira-worklog .
+```
+
+Списывание времени (CSV и конфиг монтируются read-only):
+
+```bash
+docker run --rm \
+  -v ~/jira-worklog/worklog.csv:/data/worklog.csv:ro \
+  -v ~/.jira-worklog.conf:/root/.jira-worklog.conf:ro \
+  jira-worklog
+```
+
+Без аргументов контейнер берёт `/data/worklog.csv`. Опции — как обычно:
+
+```bash
+docker run --rm -v ~/jira-worklog/worklog.csv:/data/worklog.csv:ro jira-worklog --dry-run
+docker run --rm -v ~/jira-worklog/worklog.csv:/data/worklog.csv:ro -v ~/.jira-worklog.conf:/root/.jira-worklog.conf:ro jira-worklog --dry-run
+```
+
+Вместо конфига можно передать credentials переменными окружения:
+
+```bash
+docker run --rm -e JIRA_URL -e JIRA_PAT \
+  -v ~/jira-worklog/worklog.csv:/data/worklog.csv:ro \
+  jira-worklog
+```
+
+Опубликовать образ:
+
+```bash
+docker tag jira-worklog <DOCKERHUB_USER>/jira-worklog:latest
+docker push <DOCKERHUB_USER>/jira-worklog:latest
+# на другом устройстве:
+docker pull <DOCKERHUB_USER>/jira-worklog:latest
+```
