@@ -46,6 +46,16 @@ jira-worklog worklog.csv             # списать время
 
 ## 4. Docker (без зависимости от окружения)
 
+Через `make` (удобно — все команды в одном месте, `make help` покажет список):
+
+```bash
+make build   # собрать образ
+make dry     # dry-run на worklog.csv
+make run     # списать время (монтирует worklog.csv и ~/.jira-worklog.conf)
+```
+
+Без make — вручную:
+
 Сборка:
 
 ```bash
